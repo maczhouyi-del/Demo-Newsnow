@@ -1,15 +1,15 @@
 {
   "name": "newsnow",
   "type": "module",
-  "version": "0.0.39",
+  "version": "0.0.40",
   "private": true,
   "packageManager": "pnpm@10.30.3",
   "author": {
-    "url": "https://github.com/ourongxing/",
-    "email": "orongxing@gmail.com",
-    "name": "ourongxing"
+    "url": "https://github.com/maczhouyi-del/",
+    "email": "maczhouyi-del@gmail.com",
+    "name": "maczhouyi-del"
   },
-  "homepage": "https://github.com/ourongxing/newsnow",
+  "homepage": "https://github.com/maczhouyi-del/nownews",
   "scripts": {
     "dev": "npm run presource && vite dev",
     "build": "npm run presource && vite build",
@@ -96,7 +96,7 @@
     "unocss": "^66.6.2",
     "vite": "^7.3.1",
     "vite-plugin-pwa": "^1.2.0",
-    "vite-plugin-with-nitro": "0.0.3",
+    "vite-plugin-with-nitro": "0.0.5",
     "vitest": "^4.0.18",
     "workbox-build": "^7.4.0",
     "workbox-window": "^7.4.0",
