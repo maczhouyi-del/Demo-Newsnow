@@ -31,8 +31,9 @@ export default defineConfig({
     ],
   ],
   shortcuts: {
-    "color-base": "color-neutral-800 dark:color-neutral-100",
-    "bg-base": "bg-white dark:bg-neutral-900",
+    // 强制修改为浅色模式配色，忽略深色模式设置
+    "color-base": "color-neutral-900",
+    "bg-base": "bg-white",
     "btn": "op50 hover:op85 cursor-pointer transition-all",
   },
   safelist: [
