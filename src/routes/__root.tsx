@@ -34,8 +34,8 @@ function RootComponent() {
       <header
         className={$([
           "flex items-center justify-between px-4 md:px-6 py-3 md:py-4",
-          "border-b border-neutral-200 dark:border-neutral-800",
-          "bg-base backdrop-blur-sm",
+          "border-b border-slate-200",
+          "bg-white/85 backdrop-blur-sm shadow-sm",
           "sticky top-0 z-20",
         ])}
       >

@@ -79,8 +79,8 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
       {/* 平台头部 */}
       <div className={$([
         "flex items-center justify-between p-4 md:p-6",
-        "border-b border-neutral-200 dark:border-neutral-800",
-        "sticky top-0 z-10 backdrop-blur-sm bg-base/80",
+        "border-b border-slate-200",
+        "sticky top-0 z-10 backdrop-blur-sm bg-white/80",
       ])}
       >
         <div className="flex items-center gap-3">
@@ -94,7 +94,7 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
               {sources[sourceId].name}
             </h2>
             {sources[sourceId].title && (
-              <p className="text-xs md:text-sm text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs md:text-sm text-slate-500">
                 {sources[sourceId].title}
               </p>
             )}
@@ -104,7 +104,7 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
           <button
             onClick={() => refresh(sourceId)}
             className={$(
-              "p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg",
+              "p-2 hover:bg-slate-100 rounded-lg",
               "transition-all cursor-pointer",
               isFetching && "animate-spin"
             )}
@@ -115,7 +115,7 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
           <button
             onClick={() => setIsFocused(!isFocused)}
             className={$(
-              "p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg",
+              "p-2 hover:bg-slate-100 rounded-lg",
               "transition-all cursor-pointer",
               isFocused && "text-amber-500"
             )}
@@ -127,7 +127,7 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
       </div>
 
       {/* 更新时间 */}
-      <div className="px-4 md:px-6 py-2 text-xs text-neutral-500 dark:text-neutral-400">
+      <div className="px-4 md:px-6 py-2 text-xs text-slate-500">
         <UpdatedTime isError={isError} updatedTime={data?.updatedTime} />
       </div>
 
@@ -149,7 +149,7 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
               : <NewsListTimeline items={data.items} sourceId={sourceId} width={width} />
           ) : !isFetching && (
             <div className="text-center py-12">
-              <p className="text-neutral-500 dark:text-neutral-400">暂无数据</p>
+              <p className="text-slate-500">暂无数据</p>
             </div>
           )}
         </div>
@@ -200,7 +200,7 @@ function DiffNumber({ diff }: { diff: number }) {
 
 function ExtraInfo({ item }: { item: NewsItem }) {
   if (item?.extra?.info) {
-    return <span className="text-xs text-neutral-500 dark:text-neutral-400">{item.extra.info}</span>
+    return <span className="text-xs text-slate-500">{item.extra.info}</span>
   }
   if (item?.extra?.icon) {
     const { url, scale } = typeof item.extra.icon === "string"
@@ -223,7 +223,7 @@ function ExtraInfo({ item }: { item: NewsItem }) {
 
 function NewsUpdatedTime({ date }: { date: string | number }) {
   const relativeTime = useRelativeTime(date)
-  return <span className="text-xs text-neutral-500 dark:text-neutral-400">{relativeTime}</span>
+  return <span className="text-xs text-slate-500">{relativeTime}</span>
 }
 
 interface NewsListHotProps {
@@ -286,8 +286,8 @@ function NewsItemHotCard({ item, index, sourceId, width }: NewsItemCardProps) {
       title={item.extra?.hover}
       className={$(
         "group flex gap-3 p-3 md:p-4 rounded-lg",
-        "bg-neutral-50 dark:bg-neutral-900/50",
-        "hover:bg-neutral-100 dark:hover:bg-neutral-800",
+        "bg-white ring-1 ring-slate-200/60 shadow-sm",
+        "hover:bg-slate-50 hover:shadow-md",
         "transition-all duration-200 cursor-pointer",
         "relative"
       )}
@@ -320,9 +320,9 @@ function NewsItemHotCard({ item, index, sourceId, width }: NewsItemCardProps) {
       {/* 内容 */}
       <div className="flex-1 min-w-0">
         <h3 className={$(
-          "text-sm md:text-base font-medium leading-snug",
+          "text-sm md:text-base font-medium leading-snug text-slate-800",
           "line-clamp-2 md:line-clamp-3",
-          "group-hover:text-neutral-900 dark:group-hover:text-white",
+          "group-hover:text-slate-900",
           "transition-colors"
         )}
         >
@@ -350,7 +350,7 @@ interface NewsListTimelineProps {
 function NewsListTimeline({ items, sourceId, width }: NewsListTimelineProps) {
   return (
     <motion.ol
-      className="space-y-2 border-l-2 border-neutral-300 dark:border-neutral-700 pl-4"
+      className="space-y-2 border-l-2 border-slate-200 pl-4"
       initial={{ opacity: 0 }}
       animate={{
         opacity: 1,
@@ -402,7 +402,7 @@ function NewsItemTimelineCard({ item, sourceId, width, index }: NewsItemCardProp
       />
 
       {/* 时间信息 */}
-      <div className="text-xs text-neutral-500 dark:text-neutral-400 mb-1 flex gap-2 flex-wrap">
+      <div className="text-xs text-slate-500 mb-1 flex gap-2 flex-wrap">
         {(item.pubDate || item?.extra?.date) && (
           <NewsUpdatedTime date={(item.pubDate || item?.extra?.date)!} />
         )}
@@ -417,7 +417,7 @@ function NewsItemTimelineCard({ item, sourceId, width, index }: NewsItemCardProp
         title={item.extra?.hover}
         className={$(
           "block text-sm md:text-base font-medium",
-          "hover:text-neutral-900 dark:hover:text-white",
+          "hover:text-slate-900",
           "line-clamp-2 md:line-clamp-3",
           "transition-colors"
         )}

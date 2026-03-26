@@ -31,10 +31,11 @@ export default defineConfig({
     ],
   ],
   shortcuts: {
-    // 强制修改为浅色模式配色，忽略深色模式设置
-    "color-base": "color-neutral-900",
-    "bg-base": "bg-white",
-    "btn": "op50 hover:op85 cursor-pointer transition-all",
+    // Light theme defaults for better contrast and readability.
+    "color-base": "color-slate-900",
+    "bg-base": "bg-slate-50",
+    "border-base": "border-slate-200",
+    "btn": "op80 hover:op100 cursor-pointer transition-all",
   },
   safelist: [
     ...["orange", ...new Set(Object.values(sources).map(k => k.color))].map(k =>

@@ -22,7 +22,7 @@ export function Sidebar() {
 
   return (
     <aside className={$(
-      "flex flex-col h-full bg-base border-r border-neutral-200 dark:border-neutral-800",
+      "flex flex-col h-full bg-base border-r border-slate-200",
       "transition-all duration-300",
       // 移动设备上的样式
       "md:(min-w-48 w-48)",
@@ -46,8 +46,8 @@ export function Sidebar() {
                 "transition-all duration-200",
                 "text-left text-sm font-medium",
                 isSelected
-                  ? `bg-${source.color}-500/20 text-${source.color}-600 dark:text-${source.color}-400`
-                  : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                  ? `bg-${source.color}-500/15 text-${source.color}-700`
+                  : "text-slate-600 hover:bg-slate-100"
               )}
               title={source.desc}
             >

@@ -33,10 +33,10 @@ export function MainLayout() {
       <div className="flex-1 flex flex-col min-w-0">
         {/* 移动端头部 - 显示菜单按钮 */}
         {isMobileView && (
-          <div className="flex items-center justify-between p-4 border-b border-neutral-200 dark:border-neutral-800 bg-base">
+          <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-white/90 backdrop-blur-sm">
             <button
               onClick={toggleSidebar}
-              className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-all"
+              className="p-2 hover:bg-slate-100 rounded-lg transition-all"
               title="菜单"
             >
               <span className="i-ph:list text-xl" />
