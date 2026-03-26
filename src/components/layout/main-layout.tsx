@@ -2,12 +2,16 @@ import { Sidebar } from "./sidebar"
 import { MobileDrawer } from "./drawer"
 import { NewsListView } from "./news-list-view"
 import { selectedSourceIDAtom, sidebarOpenAtom } from "~/atoms"
-import { useCallback } from "react"
-import { isMobile } from "react-device-detect"
+import { useCallback, useMemo } from "react"
+import { useWindowSize } from "react-use"
 
 export function MainLayout() {
   const selectedSourceID = useAtomValue(selectedSourceIDAtom)
   const [sidebarOpen, setSidebarOpen] = useAtom(sidebarOpenAtom)
+  const { width } = useWindowSize()
+
+  // 基于窗口宽度判断是否为移动视图（md 断点 = 768px）
+  const isMobileView = useMemo(() => width < 768, [width])
 
   const toggleSidebar = useCallback(() => {
     setSidebarOpen(prev => !prev)
@@ -16,17 +20,19 @@ export function MainLayout() {
   return (
     <div className="flex h-full">
       {/* 桌面端侧边栏 - 始终显示 */}
-      <div className="hidden md:flex md:w-48 md:flex-col md:border-r md:border-neutral-200 md:dark:border-neutral-800">
-        <Sidebar />
-      </div>
+      {!isMobileView && (
+        <div className="w-48 flex-col border-r border-neutral-200 dark:border-neutral-800 flex">
+          <Sidebar />
+        </div>
+      )}
 
       {/* 移动端侧边栏 - 抽屉模式 */}
-      {isMobile && <MobileDrawer />}
+      {isMobileView && <MobileDrawer />}
 
       {/* 主内容区 */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* 移动端头部 - 显示菜单按钮 */}
-        {isMobile && (
+        {isMobileView && (
           <div className="flex items-center justify-between p-4 border-b border-neutral-200 dark:border-neutral-800 bg-base">
             <button
               onClick={toggleSidebar}
