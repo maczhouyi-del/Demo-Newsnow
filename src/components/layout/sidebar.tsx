@@ -1,5 +1,6 @@
 import type { SourceID } from "@shared/types"
-import { metadata, sources } from "@shared/metadata"
+import { metadata } from "@shared/metadata"
+import { sources } from "@shared/sources"
 import { selectedSourceIDAtom, sidebarOpenAtom } from "~/atoms"
 import { useCallback } from "react"
 

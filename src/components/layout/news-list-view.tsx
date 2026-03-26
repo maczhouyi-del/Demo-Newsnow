@@ -1,14 +1,13 @@
 import type { NewsItem, SourceID, SourceResponse } from "@shared/types"
-import { sources } from "@shared/metadata"
+import { sources } from "@shared/sources"
 import { useQuery } from "@tanstack/react-query"
 import { useWindowSize } from "react-use"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { useInView } from "framer-motion"
 import { OverlayScrollbar } from "~/components/common/overlay-scrollbar"
-import { myFetch, safeParseString, delay } from "~/utils"
-import { useRefetch } from "~/hooks"
-import { useRelativeTime } from "~/hooks"
+import { myFetch, safeParseString } from "~/utils"
+import { delay } from "@shared/utils"
 
 interface NewsListViewProps {
   sourceId: SourceID
@@ -21,6 +20,9 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
   const { refresh } = useRefetch()
   const { width } = useWindowSize()
   const [isFocused, setIsFocused] = useState(false)
+
+  // 初始化单个源的数据
+  useEntireQuery([sourceId])
 
   const { data, isFetching, isError } = useQuery({
     queryKey: ["source", sourceId],

@@ -9,7 +9,7 @@
     "email": "maczhouyi-del@gmail.com",
     "name": "maczhouyi-del"
   },
-  "homepage": "https://github.com/maczhouyi-del/nownews",
+  "homepage": "https://github.com/maczhouyi-del/Demo-Newsnow",
   "scripts": {
     "dev": "npm run presource && vite dev",
     "build": "npm run presource && vite build",
@@ -46,7 +46,7 @@
     "defu": "^6.1.4",
     "fast-xml-parser": "^5.4.1",
     "framer-motion": "^12.34.3",
-    "h3": "^1.15.1",
+    "h3": "^1.13.0",
     "iconv-lite": "^0.7.2",
     "jose": "^6.1.3",
     "jotai": "^2.18.0",
@@ -105,6 +105,10 @@
   "pnpm": {
     "patchedDependencies": {
       "dayjs": "patches/dayjs.patch"
+    },
+    "overrides": {
+    "h3": "1.15.10",
+    "h3-nightly": "npm:h3@1.15.10"
     },
     "onlyBuiltDependencies": [
       "@napi-rs/pinyin",

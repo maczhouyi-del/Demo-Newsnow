@@ -518,5 +518,5 @@ export const selectedSourceIDAtom = atom<SourceID>("toutiao")  // 改为头条
 
 **版本:** 0.1.0  
 **发布日期:** 2024-03-25  
-**代码库:** https://github.com/maczhouyi-del/nownews  
+**代码库:** https://github.com/maczhouyi-del/Demo-Newsnow
 **讨论:** 欢迎提交 Issue 和 Pull Request！
