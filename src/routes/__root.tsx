@@ -4,10 +4,8 @@ import { Outlet, createRootRouteWithContext } from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/router-devtools"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import type { QueryClient } from "@tanstack/react-query"
-import { isMobile } from "react-device-detect"
 import { Header } from "~/components/header"
-import { GlobalOverlayScrollbar } from "~/components/common/overlay-scrollbar"
-import { Footer } from "~/components/footer"
+import { MainLayout } from "~/components/layout"
 import { Toast } from "~/components/common/toast"
 import { SearchBar } from "~/components/common/search-bar"
 
@@ -29,49 +27,38 @@ function RootComponent() {
   useOnReload()
   useSync()
   usePWA()
+  
   return (
-    <>
-      <GlobalOverlayScrollbar
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-base">
+      {/* 顶部导航栏 */}
+      <header
         className={$([
-          !isMobile && "px-4",
-          "h-full overflow-x-auto",
-          "md:(px-10)",
-          "lg:(px-24)",
+          "flex items-center justify-between px-4 md:px-6 py-3 md:py-4",
+          "border-b border-neutral-200 dark:border-neutral-800",
+          "bg-base backdrop-blur-sm",
+          "sticky top-0 z-20",
         ])}
       >
-        <header
-          className={$([
-            "grid items-center py-4 px-5",
-            "lg:(py-6)",
-            "sticky top-0 z-10 backdrop-blur-md",
-          ])}
-          style={{
-            gridTemplateColumns: "50px auto 50px",
-          }}
-        >
-          <Header />
-        </header>
-        <main className={$([
-          "mt-2",
-          "min-h-[calc(100vh-180px)]",
-          "md:(min-h-[calc(100vh-175px)])",
-          "lg:(min-h-[calc(100vh-194px)])",
-        ])}
-        >
-          <Outlet />
-        </main>
-        <footer className="py-6 flex flex-col items-center justify-center text-sm text-neutral-500 font-mono">
-          <Footer />
-        </footer>
-      </GlobalOverlayScrollbar>
+        <Header />
+      </header>
+
+      {/* 主体内容区 */}
+      <main className="flex-1 overflow-hidden">
+        <MainLayout />
+        <Outlet />
+      </main>
+
+      {/* 全局组件 */}
       <Toast />
       <SearchBar />
+      
       {import.meta.env.DEV && (
         <>
           <ReactQueryDevtools buttonPosition="bottom-left" />
           <TanStackRouterDevtools position="bottom-right" />
         </>
       )}
-    </>
+    </div>
   )
 }
+

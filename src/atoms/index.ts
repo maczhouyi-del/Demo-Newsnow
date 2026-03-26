@@ -32,6 +32,12 @@ export const currentSourcesAtom = atom((get) => {
   })
 })
 
+// 新增：当前选中的平台（移动友好布局）
+export const selectedSourceIDAtom = atom<SourceID>("zhihu")
+
+// 新增：移动端是否显示侧边栏
+export const sidebarOpenAtom = atom<boolean>(false)
+
 export const goToTopAtom = atom({
   ok: false,
   el: undefined as HTMLElement | undefined,
