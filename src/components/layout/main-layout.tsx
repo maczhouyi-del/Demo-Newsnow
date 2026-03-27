@@ -7,7 +7,7 @@ import { useWindowSize } from "react-use"
 
 export function MainLayout() {
   const selectedSourceID = useAtomValue(selectedSourceIDAtom)
-  const [sidebarOpen, setSidebarOpen] = useAtom(sidebarOpenAtom)
+  const [, setSidebarOpen] = useAtom(sidebarOpenAtom)
   const { width } = useWindowSize()
 
   // 基于窗口宽度判断是否为移动视图（md 断点 = 768px）
@@ -29,6 +29,16 @@ export function MainLayout() {
       {/* 移动端侧边栏 - 抽屉模式 */}
       {isMobileView && <MobileDrawer />}
 
+      {/* 移动端悬浮菜单按钮 - 强可见性 */}
+      <button
+        onClick={toggleSidebar}
+        className="md:hidden fixed left-4 bottom-6 z-60 p-3 rounded-full bg-blue-600 text-white shadow-xl ring-2 ring-blue-200 hover:bg-blue-700 transition-all"
+        title="切换平台"
+        aria-label="切换平台"
+      >
+        <span className="i-ph:list text-2xl" />
+      </button>
+
       {/* 主内容区 */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* 移动端头部 - 显示菜单按钮 */}
@@ -36,7 +46,7 @@ export function MainLayout() {
           <div className="flex items-center justify-between p-4 border-b border-slate-200 bg-white/90 backdrop-blur-sm">
             <button
               onClick={toggleSidebar}
-              className="p-2 hover:bg-slate-100 rounded-lg transition-all"
+              className="p-2.5 rounded-lg bg-blue-600 text-white shadow-md ring-2 ring-blue-200 hover:bg-blue-700 transition-all"
               title="菜单"
             >
               <span className="i-ph:list text-xl" />
