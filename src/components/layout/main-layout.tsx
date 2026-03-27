@@ -51,7 +51,7 @@ export function MainLayout() {
             >
               <span className="i-ph:list text-xl" />
             </button>
-            <h1 className="text-lg font-bold flex-1 text-center">平台</h1>
+            <h1 className="text-lg font-bold flex-1 text-center">公众号:AI通识馆</h1>
             <div className="w-10" />
           </div>
         )}
