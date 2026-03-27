@@ -1,11 +1,10 @@
 import type { SourceID } from "@shared/types"
-import { metadata } from "@shared/metadata"
 import { sources } from "@shared/sources"
 import { selectedSourceIDAtom, sidebarOpenAtom } from "~/atoms"
 import { useCallback } from "react"
 
 export function Sidebar() {
-  const [sidebarOpen, setSidebarOpen] = useAtom(sidebarOpenAtom)
+  const [, setSidebarOpen] = useAtom(sidebarOpenAtom)
   const [selectedSourceID, setSelectedSourceID] = useAtom(selectedSourceIDAtom)
 
   const platformList = Object.keys(sources).filter(
@@ -24,10 +23,8 @@ export function Sidebar() {
     <aside className={$(
       "flex flex-col h-full bg-base border-r border-slate-200",
       "transition-all duration-300",
-      // 移动设备上的样式
-      "md:(min-w-48 w-48)",
-      "w-0 md:w-48",
-      sidebarOpen && "md:hidden"
+      // Keep full width in drawer on mobile, fixed width on desktop.
+      "w-full md:(min-w-48 w-48)"
     )}
     >
       <div className={$([
@@ -51,11 +48,16 @@ export function Sidebar() {
               )}
               title={source.desc}
             >
-              <img
-                src={`/icons/${sourceId.split("-")[0]}.png`}
-                alt={source.name}
-                className="w-6 h-6 rounded-full"
-              />
+              <span className="w-7 h-7 flex items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200 flex-shrink-0 overflow-hidden">
+                <img
+                  src={`/icons/${sourceId.split("-")[0]}.png`}
+                  alt={source.name}
+                  className="w-6 h-6 rounded-full"
+                  onError={(e) => {
+                    e.currentTarget.src = "/icons/default.png"
+                  }}
+                />
+              </span>
               <div className="flex-1 min-w-0">
                 <div className="truncate">{source.name}</div>
                 {source.title && (
