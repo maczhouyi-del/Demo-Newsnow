@@ -32,11 +32,11 @@ export function MainLayout() {
       {/* 移动端悬浮菜单按钮 - 强可见性 */}
       <button
         onClick={toggleSidebar}
-        className="md:hidden fixed left-4 bottom-6 z-60 p-3 rounded-full bg-blue-600 text-white shadow-xl ring-2 ring-blue-200 hover:bg-blue-700 transition-all"
+        className="md:hidden fixed left-4 bottom-8 z-60 w-16 h-16 flex items-center justify-center rounded-full bg-blue-600 text-white shadow-xl ring-3 ring-blue-200 hover:bg-blue-700 transition-all"
         title="切换平台"
         aria-label="切换平台"
       >
-        <span className="i-ph:list text-2xl" />
+        <span className="i-ph:list text-3xl" />
       </button>
 
       {/* 主内容区 */}
