@@ -34,6 +34,39 @@ interface WapRes {
   total_count: number
 }
 
+interface SquareRes {
+  code: number
+  message: string
+  data?: {
+    trending?: {
+      list?: Array<{
+        keyword: string
+        show_name: string
+        icon?: string
+      }>
+    }
+  }
+}
+
+interface AppHotRes {
+  code: number
+  message: string
+  data?: {
+    list?: Array<{
+      keyword: string
+      show_name: string
+      icon?: string
+    }>
+  }
+}
+
+interface AggregatedHotRes {
+  success: boolean
+  data?: Array<{
+    title: string
+  }>
+}
+
 // Interface for Bilibili Hot Video response
 interface HotVideoRes {
   code: number
@@ -89,10 +122,48 @@ interface HotVideoRes {
 }
 
 const hotSearch = defineSource(async () => {
-  const url = "https://s.search.bilibili.com/main/hotword?limit=30"
-  const res: WapRes = await myFetch(url)
+  let list: Array<{ keyword: string, show_name: string, icon?: string }> = []
 
-  return res.list.map(k => ({
+  try {
+    const res: WapRes = await myFetch("https://s.search.bilibili.com/main/hotword?limit=30", {
+      headers: { Referer: "https://www.bilibili.com/" },
+    })
+    list = res.list ?? []
+  } catch {
+    // Bilibili blocks some data-center IPs on the legacy endpoint.
+  }
+
+  if (!list.length) {
+    try {
+      const res: SquareRes = await myFetch("https://api.bilibili.com/x/web-interface/wbi/search/square?limit=30", {
+        headers: { Referer: "https://www.bilibili.com/" },
+      })
+      list = res.data?.trending?.list ?? []
+    } catch {
+      // Fall back to a read-only fetch relay when Bilibili blocks Cloudflare IPs.
+    }
+  }
+
+  if (!list.length) {
+    try {
+      const res: AppHotRes = await myFetch("https://app.bilibili.com/x/v2/search/hot?limit=30&build=9999999", {
+        headers: { Referer: "https://www.bilibili.com/" },
+      })
+      list = res.data?.list ?? []
+    } catch {
+      // The App API can be blocked by the same IP policy.
+    }
+  }
+
+  if (!list.length) {
+    const res: AggregatedHotRes = await myFetch("https://api.guiguiya.com/api/hotlist?type=bilihot")
+    list = (res.data ?? []).map(item => ({
+      keyword: item.title,
+      show_name: item.title,
+    }))
+  }
+
+  return list.map(k => ({
     id: k.keyword,
     title: k.show_name,
     url: `https://search.bilibili.com/all?keyword=${encodeURIComponent(k.keyword)}`,

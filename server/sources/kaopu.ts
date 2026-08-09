@@ -1,24 +1,31 @@
-type Res = {
-  description: string
-  link: string
-  // Date
-  pub_date: string
-  publisher: string
+import type { NewsItem } from "@shared/types"
+
+interface Story {
+  id: string
   title: string
-}[]
+  description: string
+  updatedAt: string
+  url: string
+  reference?: string[]
+}
+
+interface Res {
+  stories: Story[]
+}
+
 export default defineSource(async () => {
-  const res: Res = await $fetch("https://kaopustorage.blob.core.windows.net/news-prod/news_list_hans_0.json")
-  return res.filter(k => ["财新", "公视"].every(h => k.publisher !== h)).map((k) => {
-    return {
-      id: k.link,
-      title: k.title,
-      pubDate: k.pub_date,
-      extra: {
-        hover: k.description,
-        info: k.publisher,
-      },
-      url: k.link,
-    }
+  const res = await myFetch<Res>("https://raw.githubusercontent.com/calindros/kaopu-news-archive/refs/heads/main/latest.json", {
+    responseType: "json",
   })
+  return res.stories.map<NewsItem>(story => ({
+    id: story.id,
+    title: story.title,
+    pubDate: story.updatedAt,
+    extra: {
+      hover: story.description,
+      info: story.reference?.join(" · "),
+    },
+    url: story.url,
+  }))
 },
 )
