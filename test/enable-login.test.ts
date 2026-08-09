@@ -8,7 +8,7 @@ let handler: LoginHandler
 describe("enable-login", () => {
   beforeAll(async () => {
     vi.stubGlobal("defineEventHandler", (eventHandler: LoginHandler) => eventHandler)
-    handler = (await import("./enable-login")).default as unknown as LoginHandler
+    handler = (await import("../server/api/enable-login")).default as unknown as LoginHandler
   })
 
   afterEach(() => {
