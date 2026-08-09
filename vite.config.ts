@@ -18,16 +18,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
+          "animation-vendor": ["@formkit/auto-animate"],
           "data-vendor": ["@tanstack/react-query", "jotai", "ofetch"],
-          "dnd-vendor": [
-            "@atlaskit/pragmatic-drag-and-drop",
-            "@atlaskit/pragmatic-drag-and-drop-auto-scroll",
-            "@atlaskit/pragmatic-drag-and-drop-hitbox",
-            "@formkit/auto-animate",
-          ],
           "motion-vendor": ["framer-motion"],
           "router-vendor": ["@tanstack/react-router"],
-          "ui-vendor": ["cmdk", "overlayscrollbars", "react-use"],
+          "search-vendor": ["cmdk"],
+          "ui-vendor": ["overlayscrollbars", "react-use"],
         },
       },
     },

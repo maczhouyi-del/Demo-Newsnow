@@ -1,12 +1,17 @@
 import "~/styles/globals.css"
 import "virtual:uno.css"
+import { Suspense, lazy } from "react"
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/router-devtools"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import type { QueryClient } from "@tanstack/react-query"
 import { Header } from "~/components/header"
 import { Toast } from "~/components/common/toast"
-import { SearchBar } from "~/components/common/search-bar"
+
+const SearchBar = lazy(async () => {
+  const module = await import("~/components/common/search-bar")
+  return { default: module.SearchBar }
+})
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
@@ -23,9 +28,27 @@ function NotFoundComponent() {
 }
 
 function RootComponent() {
+  const { opened: searchBarOpened, toggle: toggleSearchBar } = useSearchBar()
+  const [searchBarLoaded, setSearchBarLoaded] = useState(false)
+
   useOnReload()
   useSync()
   usePWA()
+
+  useEffect(() => {
+    if (searchBarOpened) setSearchBarLoaded(true)
+  }, [searchBarOpened])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault()
+        toggleSearchBar()
+      }
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [toggleSearchBar])
 
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-base">
@@ -48,7 +71,11 @@ function RootComponent() {
 
       {/* 全局组件 */}
       <Toast />
-      <SearchBar />
+      {searchBarLoaded && (
+        <Suspense fallback={null}>
+          <SearchBar />
+        </Suspense>
+      )}
 
       {import.meta.env.DEV && (
         <>

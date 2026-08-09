@@ -1,7 +1,6 @@
 import { Command } from "cmdk"
-import { useMount } from "react-use"
 import type { SourceID } from "@shared/types"
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import pinyin from "@shared/pinyin.json"
 import { OverlayScrollbar } from "../overlay-scrollbar"
 import { CardWrapper } from "~/components/column/card"
@@ -55,22 +54,13 @@ export function SearchBar() {
 
   const [value, setValue] = useState<SourceID>("github-trending-today")
 
-  useMount(() => {
-    inputRef?.current?.focus()
-    const keydown = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        toggle()
-      }
-    }
-    document.addEventListener("keydown", keydown)
-    return () => {
-      document.removeEventListener("keydown", keydown)
-    }
-  })
+  useEffect(() => {
+    if (opened) inputRef.current?.focus()
+  }, [opened])
 
   return (
     <Command.Dialog
+      label="搜索并管理新闻平台"
       open={opened}
       onOpenChange={toggle}
       value={value}
@@ -82,11 +72,18 @@ export function SearchBar() {
     >
       <Command.Input
         ref={inputRef}
+        aria-label="搜索新闻平台"
         autoFocus
         placeholder="搜索你想要的"
       />
       <div className="md:flex pt-2">
-        <OverlayScrollbar defer className="overflow-y-auto md:min-w-275px">
+        <OverlayScrollbar
+          defer
+          aria-label="新闻平台搜索结果"
+          className="overflow-y-auto md:min-w-275px"
+          role="region"
+          tabIndex={0}
+        >
           <Command.List>
             <Command.Empty> 没有找到，可以前往 Github 提 issue </Command.Empty>
             {

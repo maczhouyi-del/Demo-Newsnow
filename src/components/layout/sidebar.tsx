@@ -88,7 +88,7 @@ export function Sidebar() {
               <div className="flex-1 min-w-0">
                 <div className="truncate">{source.name}</div>
                 {source.title && (
-                  <div className="text-xs opacity-60 truncate">
+                  <div className="text-xs text-slate-600 truncate">
                     {source.title}
                   </div>
                 )}

@@ -1,0 +1,116 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test } from "@playwright/test"
+
+const now = Date.now()
+
+function sourceResponse(id: string) {
+  return {
+    status: "success",
+    id,
+    updatedTime: now,
+    items: [
+      {
+        id: `${id}-1`,
+        title: `${id} 响应式回归测试新闻一`,
+        url: "https://example.com/news/1",
+        extra: { info: "测试数据" },
+      },
+      {
+        id: `${id}-2`,
+        title: `${id} 响应式回归测试新闻二`,
+        url: "https://example.com/news/2",
+      },
+    ],
+  }
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.clear())
+  await page.route("**/api/**", async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+
+    if (url.pathname === "/api/enable-login") {
+      await route.fulfill({ json: { enable: false } })
+      return
+    }
+
+    if (url.pathname === "/api/s/entire") {
+      const body = request.postDataJSON() as { sources?: string[] } | null
+      await route.fulfill({
+        json: (body?.sources ?? []).map(sourceResponse),
+      })
+      return
+    }
+
+    if (url.pathname === "/api/s") {
+      await route.fulfill({
+        json: sourceResponse(url.searchParams.get("id") ?? "zhihu"),
+      })
+      return
+    }
+
+    await route.fulfill({ status: 404, json: { message: "Not mocked" } })
+  })
+})
+
+test("首页在桌面端和手机端都可操作且没有高风险无障碍问题", async ({ page }, testInfo) => {
+  await page.goto("/")
+
+  await expect(page.getByRole("heading", { level: 1, name: "知乎" })).toBeVisible()
+  await expect(page.getByText("zhihu 响应式回归测试新闻一")).toBeVisible()
+  await expect(page.getByRole("link", { name: "返回主站" })).toBeVisible()
+
+  const sourcePicker = page.getByRole("button", { name: "选择新闻平台" })
+  if (testInfo.project.name === "mobile-chromium") {
+    await expect(sourcePicker).toBeVisible()
+    await expect(page.getByRole("complementary", { name: "新闻平台" })).toHaveCount(0)
+
+    await sourcePicker.click()
+    const dialog = page.getByRole("dialog", { name: "选择新闻平台" })
+    await expect(dialog).toBeVisible()
+    await dialog.getByLabel("搜索新闻平台").fill("没有这个平台")
+    await expect(dialog.getByRole("status")).toHaveText("没有匹配的平台")
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+  } else {
+    await expect(page.getByRole("complementary", { name: "新闻平台" })).toBeVisible()
+    await expect(sourcePicker).toBeHidden()
+  }
+
+  const hasHorizontalOverflow = await page.evaluate(() => (
+    document.documentElement.scrollWidth > document.documentElement.clientWidth
+  ))
+  expect(hasHorizontalOverflow).toBe(false)
+
+  const accessibility = await new AxeBuilder({ page }).analyze()
+  const seriousViolations = accessibility.violations.filter(violation => (
+    violation.impact === "serious" || violation.impact === "critical"
+  ))
+  expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([])
+})
+
+test("最热栏目在双视口下保持可导航且不产生横向溢出", async ({ page }) => {
+  await page.goto("/c/hottest")
+
+  await expect(page.getByRole("heading", { level: 1, name: "NewsNow · 最热" })).toBeAttached()
+  const manageSources = page.getByRole("button", { name: "搜索并管理新闻平台" })
+  await expect(manageSources).toBeVisible()
+  await expect(page.getByRole("link", { name: /打开.+官网/ }).first()).toBeVisible()
+
+  await manageSources.click()
+  const searchDialog = page.getByRole("dialog", { name: "搜索并管理新闻平台" })
+  await expect(searchDialog).toBeVisible()
+  await expect(searchDialog.getByRole("combobox", { name: "搜索并管理新闻平台" })).toBeFocused()
+
+  const hasHorizontalOverflow = await page.evaluate(() => (
+    document.documentElement.scrollWidth > document.documentElement.clientWidth
+  ))
+  expect(hasHorizontalOverflow).toBe(false)
+
+  const accessibility = await new AxeBuilder({ page }).analyze()
+  const seriousViolations = accessibility.violations.filter(violation => (
+    violation.impact === "serious" || violation.impact === "critical"
+  ))
+  expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([])
+})

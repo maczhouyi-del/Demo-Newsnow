@@ -238,7 +238,7 @@ function DiffNumber({ diff }: { diff: number }) {
 
 function ExtraInfo({ item }: { item: NewsItem }) {
   if (item?.extra?.info) {
-    return <span className="text-xs text-slate-500">{item.extra.info}</span>
+    return <span className="text-xs text-slate-600">{item.extra.info}</span>
   }
   if (item?.extra?.icon) {
     const { url, scale } = typeof item.extra.icon === "string"
@@ -309,27 +309,16 @@ interface NewsItemCardProps {
 }
 
 function NewsItemHotCard({ item, index, sourceId, width }: NewsItemCardProps) {
-  const ref = useRef<HTMLAnchorElement>(null)
+  const ref = useRef<HTMLLIElement>(null)
   const inView = useInView(ref, { once: true, margin: "50px" })
 
   if (!inView) {
-    return <div ref={ref as any} className="h-16" />
+    return <li ref={ref} className="h-16" />
   }
 
   return (
-    <motion.a
+    <motion.li
       ref={ref}
-      href={width < 768 ? item.mobileUrl || item.url : item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={item.extra?.hover}
-      className={$(
-        "group flex gap-3 p-3 md:p-4 rounded-lg",
-        "bg-white ring-1 ring-slate-200/60 shadow-sm",
-        "hover:bg-slate-50 hover:shadow-md",
-        "transition-all duration-200 cursor-pointer",
-        "relative",
-      )}
       variants={{
         hidden: { opacity: 0, y: 10 },
         visible: { opacity: 1, y: 0 },
@@ -338,45 +327,59 @@ function NewsItemHotCard({ item, index, sourceId, width }: NewsItemCardProps) {
       whileInView="visible"
       viewport={{ once: true }}
     >
-      {/* 排名索引 */}
-      <div className={$(
-        "flex-shrink-0 w-8 h-8 md:w-10 md:h-10",
-        "flex items-center justify-center rounded-lg",
-        "font-bold text-sm md:text-base",
-        "bg-gradient-to-br",
-        index === 1
-          ? "from-yellow-400 to-yellow-500 text-white"
-          : index === 2
-            ? "from-gray-300 to-gray-400 text-white"
-            : index === 3
-              ? "from-orange-400 to-orange-500 text-white"
-              : `from-${sources[sourceId].color}-400 to-${sources[sourceId].color}-500 text-white`,
-      )}
+      <a
+        href={width < 768 ? item.mobileUrl || item.url : item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={item.extra?.hover}
+        className={$(
+          "group flex gap-3 p-3 md:p-4 rounded-lg",
+          "bg-white ring-1 ring-slate-200/60 shadow-sm",
+          "hover:bg-slate-50 hover:shadow-md",
+          "transition-all duration-200 cursor-pointer",
+          "relative",
+        )}
       >
-        {index}
-      </div>
-
-      {/* 内容 */}
-      <div className="flex-1 min-w-0">
-        <h3 className={$(
-          "text-sm md:text-base font-medium leading-snug text-slate-800",
-          "line-clamp-2 md:line-clamp-3",
-          "group-hover:text-slate-900",
-          "transition-colors",
+        {/* 排名索引 */}
+        <div className={$(
+          "flex-shrink-0 w-8 h-8 md:w-10 md:h-10",
+          "flex items-center justify-center rounded-lg",
+          "font-bold text-sm md:text-base",
+          "bg-gradient-to-br",
+          index === 1
+            ? "from-yellow-400 to-yellow-500 text-white"
+            : index === 2
+              ? "from-gray-300 to-gray-400 text-white"
+              : index === 3
+                ? "from-orange-400 to-orange-500 text-white"
+                : `from-${sources[sourceId].color}-400 to-${sources[sourceId].color}-500 text-white`,
         )}
         >
-          {item.title}
-        </h3>
-        <div className="mt-2 flex items-center gap-2 flex-wrap">
-          <ExtraInfo item={item} />
-          {item.extra?.diff !== undefined && (
-            <div className="text-xs">
-              <DiffNumber diff={item.extra.diff} />
-            </div>
-          )}
+          {index}
         </div>
-      </div>
-    </motion.a>
+
+        {/* 内容 */}
+        <div className="flex-1 min-w-0">
+          <h3 className={$(
+            "text-sm md:text-base font-medium leading-snug text-slate-800",
+            "line-clamp-2 md:line-clamp-3",
+            "group-hover:text-slate-900",
+            "transition-colors",
+          )}
+          >
+            {item.title}
+          </h3>
+          <div className="mt-2 flex items-center gap-2 flex-wrap">
+            <ExtraInfo item={item} />
+            {item.extra?.diff !== undefined && (
+              <div className="text-xs">
+                <DiffNumber diff={item.extra.diff} />
+              </div>
+            )}
+          </div>
+        </div>
+      </a>
+    </motion.li>
   )
 }
 

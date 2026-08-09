@@ -29,7 +29,7 @@ export function NavBar() {
           params={{ column: columnId }}
           className={$(
             "px-2 hover:(bg-primary/10 rounded-md) cursor-pointer transition-all",
-            currentId === columnId ? "color-primary font-bold" : "op-70 dark:op-90",
+            currentId === columnId ? "color-primary-700 font-bold" : "op-70 dark:op-90",
           )}
         >
           {metadata[columnId].name}
