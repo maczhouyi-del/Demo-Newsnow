@@ -29,11 +29,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run static checks and unit tests
-        run: pnpm check
-
       - name: Build production bundle
         run: pnpm build:cloudflare
+
+      - name: Run static checks and unit tests
+        run: pnpm check
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
