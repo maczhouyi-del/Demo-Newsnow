@@ -114,3 +114,12 @@ test("最热栏目在双视口下保持可导航且不产生横向溢出", async
   ))
   expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([])
 })
+
+test("PWA 更新通知不会阻挡桌面端或手机端的主要导航", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("updated", "1"))
+  await page.goto("/c/hottest")
+
+  await expect(page.getByText("更新成功，赶快体验吧")).toBeVisible()
+  await page.getByRole("button", { name: "搜索并管理新闻平台" }).click()
+  await expect(page.getByRole("dialog", { name: "搜索并管理新闻平台" })).toBeVisible()
+})
