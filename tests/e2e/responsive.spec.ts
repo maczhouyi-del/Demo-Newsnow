@@ -91,6 +91,11 @@ test("首页在桌面端和手机端都可操作且没有高风险无障碍问�
 })
 
 test("最热栏目在双视口下保持可导航且不产生横向溢出", async ({ page }) => {
+  const consoleErrors: string[] = []
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text())
+  })
+
   await page.goto("/c/hottest")
 
   await expect(page.getByRole("heading", { level: 1, name: "NewsNow · 最热" })).toBeAttached()
@@ -113,6 +118,7 @@ test("最热栏目在双视口下保持可导航且不产生横向溢出", async
     violation.impact === "serious" || violation.impact === "critical"
   ))
   expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([])
+  expect(consoleErrors).toEqual([])
 })
 
 test("PWA 更新通知不会阻挡桌面端或手机端的主要导航", async ({ page }) => {

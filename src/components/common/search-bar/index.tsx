@@ -1,4 +1,5 @@
 import { Command } from "cmdk"
+import { DialogTitle } from "@radix-ui/react-dialog"
 import type { SourceID } from "@shared/types"
 import { useEffect, useMemo, useRef, useState } from "react"
 import pinyin from "@shared/pinyin.json"
@@ -70,6 +71,7 @@ export function SearchBar() {
         }
       }}
     >
+      <DialogTitle className="sr-only">搜索并管理新闻平台</DialogTitle>
       <Command.Input
         ref={inputRef}
         aria-label="搜索新闻平台"
