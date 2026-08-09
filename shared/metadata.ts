@@ -29,6 +29,12 @@ export const columns = {
 export const fixedColumnIds = ["focus", "hottest", "realtime"] as const satisfies Partial<ColumnID>[]
 export const hiddenColumns = Object.keys(columns).filter(id => !fixedColumnIds.includes(id as any)) as HiddenColumnID[]
 
+function getSourceIds(predicate: (source: (typeof sources)[SourceID]) => boolean): SourceID[] {
+  return typeSafeObjectEntries(sources)
+    .filter(([, source]) => predicate(source))
+    .map(([id]) => id as SourceID)
+}
+
 export const metadata: Metadata = typeSafeObjectFromEntries(typeSafeObjectEntries(columns).map(([k, v]) => {
   switch (k) {
     case "focus":
@@ -39,17 +45,17 @@ export const metadata: Metadata = typeSafeObjectFromEntries(typeSafeObjectEntrie
     case "hottest":
       return [k, {
         name: v.zh,
-        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.type === "hottest" && !v.redirect).map(([k]) => k),
+        sources: getSourceIds(source => source.type === "hottest" && !source.redirect),
       }]
     case "realtime":
       return [k, {
         name: v.zh,
-        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.type === "realtime" && !v.redirect).map(([k]) => k),
+        sources: getSourceIds(source => source.type === "realtime" && !source.redirect),
       }]
     default:
       return [k, {
         name: v.zh,
-        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.column === k && !v.redirect).map(([k]) => k),
+        sources: getSourceIds(source => source.column === k && !source.redirect),
       }]
   }
 }))

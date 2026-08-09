@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
+import type { NewsItem, SourceResponse } from "../../shared/types"
 import packageJSON from "../../package.json"
 import { description } from "./desc.js"
 
@@ -28,7 +29,7 @@ export function getServer() {
 
       const res: SourceResponse = await $fetch(`/api/s?id=${id}`)
       return {
-        content: res.items.slice(0, count).map((item) => {
+        content: res.items.slice(0, n).map((item: NewsItem) => {
           return {
             text: `[${item.title}](${item.url})`,
             type: "text",

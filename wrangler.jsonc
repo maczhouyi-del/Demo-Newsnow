@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "demo-newsnow",
+  "pages_build_output_dir": "dist/output/public",
+  "compatibility_date": "2026-08-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "NEWSNOW_DB",
+      "database_name": "nownews",
+      "database_id": "8b737b6d-3cef-4eaa-971d-38883f619165"
+    }
+  ]
+}

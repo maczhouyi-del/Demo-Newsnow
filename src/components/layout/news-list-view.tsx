@@ -2,24 +2,24 @@ import type { NewsItem, SourceID, SourceResponse } from "@shared/types"
 import { sources } from "@shared/sources"
 import { useQuery } from "@tanstack/react-query"
 import { useWindowSize } from "react-use"
-import { useState, useEffect, useRef, useCallback } from "react"
-import { AnimatePresence, motion } from "framer-motion"
-import { useInView } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion, useInView } from "framer-motion"
+import { delay } from "@shared/utils"
 import { OverlayScrollbar } from "~/components/common/overlay-scrollbar"
 import { myFetch, safeParseString } from "~/utils"
-import { delay } from "@shared/utils"
 
 interface NewsListViewProps {
   sourceId: SourceID
+  onOpenSourcePicker?: () => void
 }
 
 const cacheSources = new Map<SourceID, SourceResponse>()
 const refetchSources = new Set<SourceID>()
 
-export function NewsListView({ sourceId }: NewsListViewProps) {
+export function NewsListView({ sourceId, onOpenSourcePicker }: NewsListViewProps) {
   const { refresh } = useRefetch()
   const { width } = useWindowSize()
-  const [isFocused, setIsFocused] = useState(false)
+  const { isFocused, toggleFocus } = useFocusWith(sourceId)
 
   // 初始化单个源的数据
   useEntireQuery([sourceId])
@@ -83,16 +83,27 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
         "sticky top-0 z-10 backdrop-blur-sm bg-white/80",
       ])}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          {onOpenSourcePicker && (
+            <button
+              type="button"
+              onClick={onOpenSourcePicker}
+              className="md:hidden h-10 w-10 flex flex-shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white shadow-sm hover:bg-primary-700"
+              title="选择新闻平台"
+              aria-label="选择新闻平台"
+            >
+              <span className="i-ph:list text-xl" aria-hidden="true" />
+            </button>
+          )}
           <img
             src={`/icons/${sourceId.split("-")[0]}.png`}
             alt={sources[sourceId].name}
-            className="w-8 h-8 rounded-full"
+            className="w-8 h-8 rounded-full flex-shrink-0"
           />
-          <div>
-            <h2 className="text-lg md:text-xl font-bold">
+          <div className="min-w-0">
+            <h1 className="text-lg md:text-xl font-bold truncate">
               {sources[sourceId].name}
-            </h2>
+            </h1>
             {sources[sourceId].title && (
               <p className="text-xs md:text-sm text-slate-500">
                 {sources[sourceId].title}
@@ -102,24 +113,29 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
         </div>
         <div className="flex items-center gap-2 text-lg">
           <button
+            type="button"
             onClick={() => refresh(sourceId)}
             className={$(
-              "p-2 hover:bg-slate-100 rounded-lg",
+              "h-10 w-10 flex items-center justify-center hover:bg-slate-100 rounded-lg",
               "transition-all cursor-pointer",
-              isFetching && "animate-spin"
+              isFetching && "animate-spin",
             )}
             title="刷新"
+            aria-label={`刷新${sources[sourceId].name}新闻`}
           >
             <span className={isFetching ? "i-ph:circle-dashed-duotone" : "i-ph:arrow-counter-clockwise-duotone"} />
           </button>
           <button
-            onClick={() => setIsFocused(!isFocused)}
+            type="button"
+            onClick={toggleFocus}
             className={$(
-              "p-2 hover:bg-slate-100 rounded-lg",
+              "h-10 w-10 flex items-center justify-center hover:bg-slate-100 rounded-lg",
               "transition-all cursor-pointer",
-              isFocused && "text-amber-500"
+              isFocused && "text-amber-500",
             )}
             title={isFocused ? "取消关注" : "关注"}
+            aria-label={`${isFocused ? "取消关注" : "关注"}${sources[sourceId].name}`}
+            aria-pressed={isFocused}
           >
             <span className={isFocused ? "i-ph:star-fill" : "i-ph:star-duotone"} />
           </button>
@@ -143,25 +159,47 @@ export function NewsListView({ sourceId }: NewsListViewProps) {
         defer
       >
         <div className="transition-opacity duration-300">
-          {data?.items && data.items.length > 0 ? (
-            sources[sourceId].type === "hottest"
-              ? <NewsListHot items={data.items} sourceId={sourceId} width={width} />
-              : <NewsListTimeline items={data.items} sourceId={sourceId} width={width} />
-          ) : !isFetching && (
-            <div className="text-center py-12">
-              <p className="text-slate-500">暂无数据</p>
-            </div>
-          )}
+          {isError && !isFetching
+            ? (
+                <div className="mx-auto max-w-md rounded-xl border border-red-200 bg-red-50 px-5 py-8 text-center" role="alert">
+                  <span className="i-ph:warning-circle-duotone mb-3 inline-block text-3xl text-red-500" aria-hidden="true" />
+                  <p className="font-medium text-slate-800">暂时无法获取新闻</p>
+                  <p className="mt-1 text-sm text-slate-500">请检查网络连接，或稍后重试。</p>
+                  <button
+                    type="button"
+                    onClick={() => refresh(sourceId)}
+                    className="mt-4 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
+                  >
+                    重新加载
+                  </button>
+                </div>
+              )
+            : data?.items && data.items.length > 0
+              ? (
+                  sources[sourceId].type === "hottest"
+                    ? <NewsListHot items={data.items} sourceId={sourceId} width={width} />
+                    : <NewsListTimeline items={data.items} sourceId={sourceId} width={width} />
+                )
+              : !isFetching && (
+                  <div className="text-center py-12">
+                    <p className="text-slate-500">暂无数据</p>
+                  </div>
+                )}
         </div>
       </OverlayScrollbar>
     </div>
   )
 }
 
-function UpdatedTime({ isError, updatedTime }: { updatedTime: any, isError: boolean }) {
+function UpdatedTime({ isError, updatedTime }: { updatedTime: SourceResponse["updatedTime"] | undefined, isError: boolean }) {
   const relativeTime = useRelativeTime(updatedTime ?? "")
   if (relativeTime) {
-    return <span>{relativeTime}更新</span>
+    return (
+      <span>
+        {relativeTime}
+        更新
+      </span>
+    )
   }
   if (isError) {
     return <span className="text-red-500">获取失败</span>
@@ -188,7 +226,7 @@ function DiffNumber({ diff }: { diff: number }) {
           exit={{ opacity: 0, y: -15 }}
           className={$(
             "absolute top-1 right-2 text-xs font-semibold",
-            diff < 0 ? "text-green-500" : "text-red-500"
+            diff < 0 ? "text-green-500" : "text-red-500",
           )}
         >
           {diff > 0 ? `↓ ${diff}` : `↑ ${Math.abs(diff)}`}
@@ -209,6 +247,7 @@ function ExtraInfo({ item }: { item: NewsItem }) {
     return (
       <img
         src={url}
+        alt=""
         style={{ transform: `scale(${scale ?? 1})` }}
         className="h-4 inline"
         referrerPolicy="no-referrer"
@@ -289,7 +328,7 @@ function NewsItemHotCard({ item, index, sourceId, width }: NewsItemCardProps) {
         "bg-white ring-1 ring-slate-200/60 shadow-sm",
         "hover:bg-slate-50 hover:shadow-md",
         "transition-all duration-200 cursor-pointer",
-        "relative"
+        "relative",
       )}
       variants={{
         hidden: { opacity: 0, y: 10 },
@@ -323,7 +362,7 @@ function NewsItemHotCard({ item, index, sourceId, width }: NewsItemCardProps) {
           "text-sm md:text-base font-medium leading-snug text-slate-800",
           "line-clamp-2 md:line-clamp-3",
           "group-hover:text-slate-900",
-          "transition-colors"
+          "transition-colors",
         )}
         >
           {item.title}
@@ -360,20 +399,19 @@ function NewsListTimeline({ items, sourceId, width }: NewsListTimelineProps) {
         },
       }}
     >
-      {items.map((item, i) => (
+      {items.map(item => (
         <NewsItemTimelineCard
           key={`${item.id}-${item.pubDate || item?.extra?.date || ""}`}
           item={item}
           sourceId={sourceId}
           width={width}
-          index={i}
         />
       ))}
     </motion.ol>
   )
 }
 
-function NewsItemTimelineCard({ item, sourceId, width, index }: NewsItemCardProps & { index: number }) {
+function NewsItemTimelineCard({ item, sourceId, width }: NewsItemCardProps) {
   const ref = useRef<HTMLLIElement>(null)
   const inView = useInView(ref, { once: true, margin: "50px" })
 
@@ -397,7 +435,7 @@ function NewsItemTimelineCard({ item, sourceId, width, index }: NewsItemCardProp
       <div className={$(
         "absolute left--28px top-1 w-3 h-3 rounded-full",
         `bg-${sources[sourceId].color}-500`,
-        "border-2 border-base"
+        "border-2 border-base",
       )}
       />
 
@@ -419,7 +457,7 @@ function NewsItemTimelineCard({ item, sourceId, width, index }: NewsItemCardProp
           "block text-sm md:text-base font-medium",
           "hover:text-slate-900",
           "line-clamp-2 md:line-clamp-3",
-          "transition-colors"
+          "transition-colors",
         )}
       >
         {item.title}

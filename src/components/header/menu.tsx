@@ -1,4 +1,5 @@
 import { motion } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
 
 // function ThemeToggle() {
 //   const { isDark, toggleDark } = useDark()
@@ -15,15 +16,44 @@ import { motion } from "framer-motion"
 export function Menu() {
   const { loggedIn, login, logout, userInfo, enableLogin } = useLogin()
   const [shown, show] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) show(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") show(false)
+    }
+    document.addEventListener("pointerdown", onPointerDown)
+    document.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown)
+      document.removeEventListener("keydown", onKeyDown)
+    }
+  }, [])
+
   return (
-    <span className="relative" onMouseEnter={() => show(true)} onMouseLeave={() => show(false)}>
-      <span className="flex items-center scale-90">
+    <div
+      ref={containerRef}
+      className="relative flex items-center"
+      onMouseEnter={() => show(true)}
+      onMouseLeave={() => show(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) show(false)
+      }}
+    >
+      <span className="flex items-center">
         {
           enableLogin && loggedIn && userInfo.avatar
             ? (
                 <button
                   type="button"
-                  className="h-6 w-6 rounded-full bg-cover"
+                  className="h-10 w-10 rounded-full bg-cover"
+                  aria-label="打开用户菜单"
+                  aria-haspopup="menu"
+                  aria-expanded={shown}
+                  onClick={() => show(value => !value)}
                   style={
                     {
                       backgroundImage: `url(${userInfo.avatar}&s=24)`,
@@ -32,13 +62,24 @@ export function Menu() {
                 >
                 </button>
               )
-            : <button type="button" className="btn i-si:more-muted-horiz-circle-duotone" />
+            : (
+                <button
+                  type="button"
+                  className="btn h-10 w-10 i-si:more-muted-horiz-circle-duotone"
+                  aria-label="打开更多菜单"
+                  aria-haspopup="menu"
+                  aria-expanded={shown}
+                  onClick={() => show(value => !value)}
+                />
+              )
         }
       </span>
       {shown && (
-        <div className="absolute right-0 z-99 bg-transparent pt-4 top-4">
+        <div className="absolute right-0 z-99 bg-transparent pt-3 top-5">
           <motion.div
             id="dropdown-menu"
+            role="menu"
+            aria-label="更多操作"
             className={$([
               "w-200px",
               "bg-white/90 backdrop-blur-5 rounded-lg shadow-xl ring-1 ring-slate-200/70",
@@ -50,47 +91,40 @@ export function Menu() {
               scale: 1,
             }}
           >
-            <ol className="bg-white/95 backdrop-blur-md p-2 rounded-lg color-base text-base">
+            <ul className="bg-white/95 backdrop-blur-md p-2 rounded-lg color-base text-sm">
               {enableLogin && (loggedIn
                 ? (
-                    <li onClick={logout}>
-                      <span className="i-ph:sign-out-duotone inline-block" />
-                      <span>退出登录</span>
+                    <li>
+                      <button type="button" role="menuitem" onClick={logout} className="w-full flex items-center gap-2 p-2 text-left">
+                        <span className="i-ph:sign-out-duotone inline-block" />
+                        <span>退出登录</span>
+                      </button>
                     </li>
                   )
                 : (
-                    <li onClick={login}>
-                      <span className="i-ph:sign-in-duotone inline-block" />
-                      <span>Github 账号登录</span>
+                    <li>
+                      <button type="button" role="menuitem" onClick={login} className="w-full flex items-center gap-2 p-2 text-left">
+                        <span className="i-ph:sign-in-duotone inline-block" />
+                        <span>GitHub 账号登录</span>
+                      </button>
                     </li>
                   ))}
-              {/* <ThemeToggle /> */}
-              <li onClick={() => window.open(Homepage)} className="cursor-pointer [&_*]:cursor-pointer transition-all">
-                <span className="i-ph:github-logo-duotone inline-block" />
-                <span>Star on Github </span>
-              </li>
-              <li className="flex gap-2 items-center">
-                <a
-                  href="https://github.com/ourongxing/newsnow"
-                >
-                  <img
-                    alt="GitHub stars badge"
-                    src="https://img.shields.io/github/stars/ourongxing/newsnow?logo=github&style=flat&labelColor=%235e3c40&color=%23614447"
-                  />
-                </a>
-                <a
-                  href="https://github.com/ourongxing/newsnow/fork"
-                >
-                  <img
-                    alt="GitHub forks badge"
-                    src="https://img.shields.io/github/forks/ourongxing/newsnow?logo=github&style=flat&labelColor=%235e3c40&color=%23614447"
-                  />
+              <li>
+                <a role="menuitem" href={Homepage} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2">
+                  <span className="i-ph:github-logo-duotone inline-block" />
+                  <span>查看项目仓库</span>
                 </a>
               </li>
-            </ol>
+              <li>
+                <a role="menuitem" href="https://github.com/ourongxing/newsnow" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2">
+                  <span className="i-ph:git-fork-duotone inline-block" />
+                  <span>原始开源项目</span>
+                </a>
+              </li>
+            </ul>
           </motion.div>
         </div>
       )}
-    </span>
+    </div>
   )
 }

@@ -8,7 +8,12 @@ const pwaOption: Partial<VitePWAOptions> = {
   manifest: {
     name: "NewsNow",
     short_name: "NewsNow",
-    description: "Elegant reading of real-time and hottest news",
+    description: "实时新闻聚合阅读器，汇集热点资讯并提供清晰高效的阅读体验",
+    lang: "zh-CN",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    background_color: "#f8fafc",
     theme_color: "#F14D42",
     icons: [
       {

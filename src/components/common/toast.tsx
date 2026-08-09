@@ -45,7 +45,7 @@ function Item({ info }: { info: ToastItem }) {
       info.onDismiss?.()
     }
   }, [info, setToastItems])
-  const timer = useRef<Timer>()
+  const timer = useRef<Timer | undefined>(undefined)
 
   useMount(() => {
     timer.current = new Timer(() => {
@@ -78,7 +78,7 @@ function Item({ info }: { info: ToastItem }) {
       >
         {
           hoverd
-            ? <button type="button" className={`i-ph:x-circle color-${color}-500 i-ph:info`} onClick={() => hidden(false)} />
+            ? <button type="button" aria-label="关闭通知" className={`i-ph:x-circle color-${color}-500 i-ph:info`} onClick={() => hidden(false)} />
             : <span className={`i-ph:info color-${color}-500 `} />
         }
         <div className="flex justify-between w-full">

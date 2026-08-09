@@ -15,9 +15,9 @@ export function usePWA() {
       localStorage.removeItem("updated")
       toaster("更新成功，赶快体验吧", {
         action: {
-          label: "查看更新",
+          label: "查看项目",
           onClick: () => {
-            window.open(`${Homepage}/releases/tag/v${Version}`)
+            window.open(Homepage, "_blank", "noopener,noreferrer")
           },
         },
       })

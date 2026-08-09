@@ -111,7 +111,9 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
           <a
             className={$("w-8 h-8 rounded-full bg-cover")}
             target="_blank"
+            rel="noopener noreferrer"
             href={sources[id].home}
+            aria-label={`打开${sources[id].name}官网`}
             title={sources[id].desc}
             style={{
               backgroundImage: `url(/icons/${id.split("-")[0]}.png)`,
@@ -133,19 +135,25 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
         <div className={$("flex gap-2 text-lg", `color-${sources[id].color}`)}>
           <button
             type="button"
-            className={$("btn i-ph:arrow-counter-clockwise-duotone", isFetching && "animate-spin i-ph:circle-dashed-duotone")}
+            className={$("btn h-10 w-10 i-ph:arrow-counter-clockwise-duotone", isFetching && "animate-spin i-ph:circle-dashed-duotone")}
             onClick={() => refresh(id)}
+            aria-label={`刷新${sources[id].name}新闻`}
           />
           <button
             type="button"
-            className={$("btn", isFocused ? "i-ph:star-fill" : "i-ph:star-duotone")}
+            className={$("btn h-10 w-10", isFocused ? "i-ph:star-fill" : "i-ph:star-duotone")}
             onClick={toggleFocus}
+            aria-label={`${isFocused ? "取消关注" : "关注"}${sources[id].name}`}
+            aria-pressed={isFocused}
           />
           {/* firefox cannot drag a button */}
           {setHandleRef && (
             <div
               ref={setHandleRef}
-              className={$("btn", "i-ph:dots-six-vertical-duotone", "cursor-grab")}
+              className={$("btn", "h-10 w-10 i-ph:dots-six-vertical-duotone", "cursor-grab")}
+              role="button"
+              tabIndex={0}
+              aria-label={`拖动${sources[id].name}卡片`}
             />
           )}
         </div>
@@ -170,7 +178,7 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
   )
 }
 
-function UpdatedTime({ isError, updatedTime }: { updatedTime: any, isError: boolean }) {
+function UpdatedTime({ isError, updatedTime }: { updatedTime: SourceResponse["updatedTime"] | undefined, isError: boolean }) {
   const relativeTime = useRelativeTime(updatedTime ?? "")
   if (relativeTime) return `${relativeTime}更新`
   if (isError) return "获取失败"
@@ -211,6 +219,7 @@ function ExtraInfo({ item }: { item: NewsItem }) {
     return (
       <img
         src={url}
+        alt=""
         style={{
           transform: `scale(${scale ?? 1})`,
         }}
@@ -234,6 +243,7 @@ function NewsListHot({ items }: { items: NewsItem[] }) {
         <a
           href={width < 768 ? item.mobileUrl || item.url : item.url}
           target="_blank"
+          rel="noopener noreferrer"
           key={item.id}
           title={item.extra?.hover}
           className={$(

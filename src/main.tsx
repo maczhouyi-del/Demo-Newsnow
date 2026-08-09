@@ -5,6 +5,13 @@ import { routeTree } from "./routeTree.gen"
 
 const queryClient = new QueryClient()
 
+const loginQuery = new URLSearchParams(window.location.search)
+if (loginQuery.has("login") && loginQuery.has("user") && loginQuery.has("jwt")) {
+  localStorage.setItem("user", loginQuery.get("user") ?? "")
+  localStorage.setItem("jwt", JSON.stringify(loginQuery.get("jwt") ?? ""))
+  window.history.replaceState({}, document.title, window.location.pathname)
+}
+
 const router = createRouter({
   routeTree,
   context: {

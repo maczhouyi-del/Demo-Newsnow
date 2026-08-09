@@ -4,11 +4,9 @@ import type { BaseEventPayload, ElementDragType } from "@atlaskit/pragmatic-drag
 import { extractClosestEdge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge"
 import { reorderWithEdge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/util/reorder-with-edge"
 import { createPortal } from "react-dom"
-import { useThrottleFn } from "ahooks"
 import { useAutoAnimate } from "@formkit/auto-animate/react"
 import { motion } from "framer-motion"
 import { useWindowSize } from "react-use"
-import { isMobile } from "react-device-detect"
 import { DndContext } from "../common/dnd"
 import { useSortable } from "../common/dnd/useSortable"
 import { OverlayScrollbar } from "../common/overlay-scrollbar"
@@ -23,22 +21,39 @@ export function Dnd() {
   const [parent] = useAutoAnimate({ duration: AnimationDuration })
   useEntireQuery(items)
   const { width } = useWindowSize()
+  const isCompact = width < 768
+  const { toggle: toggleSearch } = useSearchBar()
   const minWidth = useMemo(() => {
     // double padding = 32
     return Math.min(width - 32, WIDTH)
   }, [width])
 
-  if (!items.length) return null
+  if (!items.length) {
+    return (
+      <div className="mx-auto mt-12 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <span className="i-ph:star-duotone mb-3 inline-block text-4xl text-primary-500" aria-hidden="true" />
+        <h2 className="text-lg font-bold">还没有关注的平台</h2>
+        <p className="mt-2 text-sm text-slate-500">从平台列表中选择你关心的新闻源，这里会自动保存。</p>
+        <button
+          type="button"
+          onClick={() => toggleSearch(true)}
+          className="mt-5 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
+        >
+          添加关注
+        </button>
+      </div>
+    )
+  }
 
   return (
-    <DndWrapper items={items} setItems={setItems} isSingleColumn={isMobile}>
+    <DndWrapper items={items} setItems={setItems} isSingleColumn={isCompact}>
       <OverlayScrollbar defer className="overflow-x-auto">
         <motion.ol
-          className={isMobile
+          className={isCompact
             ? "flex px-2 gap-6 pb-4 scroll-smooth"
             : "grid w-full gap-6"}
           ref={parent}
-          style={isMobile
+          style={isCompact
             ? {
                 // 横向滚动布局
               }
@@ -63,8 +78,8 @@ export function Dnd() {
           {items.map((id, index) => (
             <motion.li
               key={id}
-              className={$(isMobile && "flex-shrink-0", isMobile && index === items.length - 1 && "mr-2")}
-              style={isMobile ? { width: `${width - 16 > WIDTH ? WIDTH : width - 16}px` } : undefined}
+              className={$(isCompact && "flex-shrink-0", isCompact && index === items.length - 1 && "mr-2")}
+              style={isCompact ? { width: `${width - 16 > WIDTH ? WIDTH : width - 16}px` } : undefined}
               transition={{
                 type: "tween",
                 duration: AnimationDuration / 1000,
@@ -85,7 +100,7 @@ export function Dnd() {
           ))}
         </motion.ol>
       </OverlayScrollbar>
-      {isMobile && (
+      {isCompact && (
         <div className="flex justify-center">
           <span className="text-sm text-gray-500 text-center">左右滑动查看更多</span>
         </div>
@@ -99,6 +114,10 @@ function DndWrapper({ items, setItems, isSingleColumn, children }: PropsWithChil
   setItems: (items: SourceID[]) => void
   isSingleColumn: boolean
 }>) {
+  const throttledRef = useRef(false)
+  const pendingPayloadRef = useRef<BaseEventPayload<ElementDragType> | null>(null)
+  const timerRef = useRef<number | null>(null)
+
   const onDropTargetChange = useCallback(({ location, source }: BaseEventPayload<ElementDragType>) => {
     const traget = location.current.dropTargets[0]
     if (!traget?.data || !source?.data) return
@@ -115,12 +134,29 @@ function DndWrapper({ items, setItems, isSingleColumn, children }: PropsWithChil
     })
     setItems(update)
   }, [items, setItems, isSingleColumn])
-  // 避免动画干扰
-  const { run } = useThrottleFn(onDropTargetChange, {
-    leading: true,
-    trailing: true,
-    wait: AnimationDuration,
-  })
+
+  const run = useCallback((payload: BaseEventPayload<ElementDragType>) => {
+    if (!throttledRef.current) {
+      onDropTargetChange(payload)
+      throttledRef.current = true
+      timerRef.current = window.setTimeout(() => {
+        throttledRef.current = false
+        timerRef.current = null
+        if (pendingPayloadRef.current) {
+          const pendingPayload = pendingPayloadRef.current
+          pendingPayloadRef.current = null
+          onDropTargetChange(pendingPayload)
+        }
+      }, AnimationDuration)
+      return
+    }
+    pendingPayloadRef.current = payload
+  }, [onDropTargetChange])
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+  }, [])
+
   const { el } = useAtomValue(goToTopAtom)
   return (
     <DndContext onDropTargetChange={run} autoscroll={el ? { element: el } : undefined}>
@@ -158,6 +194,7 @@ function CardOverlay({ id }: { id: SourceID }) {
         <div className={$("flex gap-2 text-lg", `color-${sources[id].color}`)}>
           <button
             type="button"
+            aria-label={`拖动${sources[id].name}`}
             className={$("i-ph:dots-six-vertical-duotone", "cursor-grabbing")}
           />
         </div>

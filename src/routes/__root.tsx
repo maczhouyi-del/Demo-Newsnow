@@ -5,7 +5,6 @@ import { TanStackRouterDevtools } from "@tanstack/router-devtools"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import type { QueryClient } from "@tanstack/react-query"
 import { Header } from "~/components/header"
-import { MainLayout } from "~/components/layout"
 import { Toast } from "~/components/common/toast"
 import { SearchBar } from "~/components/common/search-bar"
 
@@ -27,13 +26,13 @@ function RootComponent() {
   useOnReload()
   useSync()
   usePWA()
-  
+
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-base">
       {/* 顶部导航栏 */}
       <header
         className={$([
-          "flex items-center justify-between px-4 md:px-6 py-3 md:py-4",
+          "px-4 md:px-6 py-3 md:py-4",
           "border-b border-slate-200",
           "bg-white/85 backdrop-blur-sm shadow-sm",
           "sticky top-0 z-20",
@@ -44,14 +43,13 @@ function RootComponent() {
 
       {/* 主体内容区 */}
       <main className="flex-1 overflow-hidden">
-        <MainLayout />
         <Outlet />
       </main>
 
       {/* 全局组件 */}
       <Toast />
       <SearchBar />
-      
+
       {import.meta.env.DEV && (
         <>
           <ReactQueryDevtools buttonPosition="bottom-left" />
@@ -61,4 +59,3 @@ function RootComponent() {
     </div>
   )
 }
-

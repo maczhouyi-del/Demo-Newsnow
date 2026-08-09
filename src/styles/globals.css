@@ -21,9 +21,9 @@ html {
 
 body {
   --at-apply: color-base bg-base sprinkle-primary text-base;
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  user-select: none;
+  -moz-user-select: text;
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 button:disabled {
@@ -43,9 +43,21 @@ button:disabled {
 }
 
 
-*, a, button {
-  cursor: default;
-  user-select: none;
+a,
+button,
+[role="button"],
+[role="menuitem"] {
+  cursor: pointer;
+}
+
+button *,
+a * {
+  cursor: inherit;
+}
+
+input,
+textarea {
+  user-select: text;
 }
 
 #dropdown-menu li {

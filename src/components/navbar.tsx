@@ -14,6 +14,7 @@ export function NavBar() {
       <button
         type="button"
         onClick={() => toggle(true)}
+        aria-label="搜索并管理新闻平台"
         className={$(
           "px-2 hover:(bg-primary/10 rounded-md) op-70 dark:op-90",
           "cursor-pointer transition-all",

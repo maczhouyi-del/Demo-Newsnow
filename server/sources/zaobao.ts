@@ -1,6 +1,4 @@
-import { Buffer } from "node:buffer"
 import * as cheerio from "cheerio"
-import iconv from "iconv-lite"
 import type { NewsItem } from "@shared/types"
 
 export default defineSource(async () => {
@@ -8,7 +6,7 @@ export default defineSource(async () => {
     responseType: "arrayBuffer",
   })
   const base = "https://www.zaochenbao.com"
-  const utf8String = iconv.decode(Buffer.from(response), "gb2312")
+  const utf8String = new TextDecoder("gb18030").decode(response)
   const $ = cheerio.load(utf8String)
   const $main = $("div.list-block>a.item")
   const news: NewsItem[] = []

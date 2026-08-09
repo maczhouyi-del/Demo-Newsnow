@@ -14,6 +14,24 @@ dotenv.config({
 })
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "data-vendor": ["@tanstack/react-query", "jotai", "ofetch"],
+          "dnd-vendor": [
+            "@atlaskit/pragmatic-drag-and-drop",
+            "@atlaskit/pragmatic-drag-and-drop-auto-scroll",
+            "@atlaskit/pragmatic-drag-and-drop-hitbox",
+            "@formkit/auto-animate",
+          ],
+          "motion-vendor": ["framer-motion"],
+          "router-vendor": ["@tanstack/react-router"],
+          "ui-vendor": ["cmdk", "overlayscrollbars", "react-use"],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "~": join(projectDir, "src"),
@@ -22,8 +40,7 @@ export default defineConfig({
   },
   plugins: [
     TanStackRouterVite({
-      // error with auto import and vite-plugin-pwa
-      // autoCodeSplitting: true,
+      autoCodeSplitting: true,
     }),
     unimport.vite({
       dirs: ["src/hooks", "shared", "src/utils", "src/atoms"],
