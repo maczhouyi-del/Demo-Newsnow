@@ -90,7 +90,7 @@ test("首页在桌面端和手机端都可操作且没有高风险无障碍问�
   expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([])
 })
 
-test("最热栏目在双视口下保持可导航且不产生横向溢出", async ({ page }) => {
+test("最热栏目在双视口下保持可导航且手机端为竖向列表", async ({ page }, testInfo) => {
   const consoleErrors: string[] = []
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text())
@@ -112,6 +112,12 @@ test("最热栏目在双视口下保持可导航且不产生横向溢出", async
     document.documentElement.scrollWidth > document.documentElement.clientWidth
   ))
   expect(hasHorizontalOverflow).toBe(false)
+
+  if (testInfo.project.name === "mobile-chromium") {
+    const cardList = page.locator("main ol").first()
+    await expect(cardList).toHaveCSS("flex-direction", "column")
+    await expect(page.getByText("左右滑动查看更多")).toHaveCount(0)
+  }
 
   const accessibility = await new AxeBuilder({ page }).analyze()
   const seriousViolations = accessibility.violations.filter(violation => (

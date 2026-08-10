@@ -46,20 +46,16 @@ export function Dnd() {
   }
 
   return (
-    <DndWrapper items={items} setItems={setItems} isSingleColumn={isCompact}>
-      <OverlayScrollbar defer className="overflow-x-auto">
+    <DndWrapper items={items} setItems={setItems}>
+      <OverlayScrollbar defer className={isCompact ? "overflow-x-hidden" : "overflow-x-auto"}>
         <motion.ol
           className={isCompact
-            ? "flex px-2 gap-6 pb-4 scroll-smooth"
+            ? "flex flex-col px-2 gap-6 pb-4"
             : "grid w-full gap-6"}
           ref={parent}
           style={isCompact
-            ? {
-                // 横向滚动布局
-              }
-            : {
-                gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))`,
-              }}
+            ? undefined
+            : { gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))` }}
           initial="hidden"
           animate="visible"
           variants={{
@@ -75,11 +71,10 @@ export function Dnd() {
             },
           }}
         >
-          {items.map((id, index) => (
+          {items.map(id => (
             <motion.li
               key={id}
-              className={$(isCompact && "flex-shrink-0", isCompact && index === items.length - 1 && "mr-2")}
-              style={isCompact ? { width: `${width - 16 > WIDTH ? WIDTH : width - 16}px` } : undefined}
+              className={$(isCompact && "w-full")}
               transition={{
                 type: "tween",
                 duration: AnimationDuration / 1000,
@@ -100,19 +95,13 @@ export function Dnd() {
           ))}
         </motion.ol>
       </OverlayScrollbar>
-      {isCompact && (
-        <div className="flex justify-center">
-          <span className="text-sm text-gray-500 text-center">左右滑动查看更多</span>
-        </div>
-      )}
     </DndWrapper>
   )
 }
 
-function DndWrapper({ items, setItems, isSingleColumn, children }: PropsWithChildren<{
+function DndWrapper({ items, setItems, children }: PropsWithChildren<{
   items: SourceID[]
   setItems: (items: SourceID[]) => void
-  isSingleColumn: boolean
 }>) {
   const throttledRef = useRef(false)
   const pendingPayloadRef = useRef<BaseEventPayload<ElementDragType> | null>(null)
@@ -130,10 +119,10 @@ function DndWrapper({ items, setItems, isSingleColumn, children }: PropsWithChil
       startIndex: fromIndex,
       indexOfTarget: toIndex,
       closestEdgeOfTarget,
-      axis: isSingleColumn ? "horizontal" : "vertical",
+      axis: "vertical",
     })
     setItems(update)
-  }, [items, setItems, isSingleColumn])
+  }, [items, setItems])
 
   const run = useCallback((payload: BaseEventPayload<ElementDragType>) => {
     if (!throttledRef.current) {
