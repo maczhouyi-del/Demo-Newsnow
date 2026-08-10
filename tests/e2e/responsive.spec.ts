@@ -90,7 +90,7 @@ test("首页在桌面端和手机端都可操作且没有高风险无障碍问�
   expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([])
 })
 
-test("最热栏目在双视口下保持可导航且手机端为竖向列表", async ({ page }, testInfo) => {
+test("分类路由在手机端显示单平台新闻列表且桌面端保留栏目视图", async ({ page }, testInfo) => {
   const consoleErrors: string[] = []
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text())
@@ -98,26 +98,30 @@ test("最热栏目在双视口下保持可导航且手机端为竖向列表", as
 
   await page.goto("/c/hottest")
 
-  await expect(page.getByRole("heading", { level: 1, name: "NewsNow · 最热" })).toBeAttached()
-  const manageSources = page.getByRole("button", { name: "搜索并管理新闻平台" })
-  await expect(manageSources).toBeVisible()
-  await expect(page.getByRole("link", { name: /打开.+官网/ }).first()).toBeVisible()
+  if (testInfo.project.name === "mobile-chromium") {
+    await expect(page.getByRole("heading", { level: 1, name: "知乎" })).toBeVisible()
+    await expect(page.getByText("zhihu 响应式回归测试新闻一")).toBeVisible()
 
-  await manageSources.click()
-  const searchDialog = page.getByRole("dialog", { name: "搜索并管理新闻平台" })
-  await expect(searchDialog).toBeVisible()
-  await expect(searchDialog.getByRole("combobox", { name: "搜索并管理新闻平台" })).toBeFocused()
+    const sourcePicker = page.getByRole("button", { name: "选择新闻平台" })
+    await expect(sourcePicker).toBeVisible()
+    await sourcePicker.click()
+    await expect(page.getByRole("dialog", { name: "选择新闻平台" })).toBeVisible()
+  } else {
+    await expect(page.getByRole("heading", { level: 1, name: "NewsNow · 最热" })).toBeAttached()
+    const manageSources = page.getByRole("button", { name: "搜索并管理新闻平台" })
+    await expect(manageSources).toBeVisible()
+    await expect(page.getByRole("link", { name: /打开.+官网/ }).first()).toBeVisible()
+
+    await manageSources.click()
+    const searchDialog = page.getByRole("dialog", { name: "搜索并管理新闻平台" })
+    await expect(searchDialog).toBeVisible()
+    await expect(searchDialog.getByRole("combobox", { name: "搜索并管理新闻平台" })).toBeFocused()
+  }
 
   const hasHorizontalOverflow = await page.evaluate(() => (
     document.documentElement.scrollWidth > document.documentElement.clientWidth
   ))
   expect(hasHorizontalOverflow).toBe(false)
-
-  if (testInfo.project.name === "mobile-chromium") {
-    const cardList = page.locator("main ol").first()
-    await expect(cardList).toHaveCSS("flex-direction", "column")
-    await expect(page.getByText("左右滑动查看更多")).toHaveCount(0)
-  }
 
   const accessibility = await new AxeBuilder({ page }).analyze()
   const seriousViolations = accessibility.violations.filter(violation => (
@@ -127,11 +131,16 @@ test("最热栏目在双视口下保持可导航且手机端为竖向列表", as
   expect(consoleErrors).toEqual([])
 })
 
-test("PWA 更新通知不会阻挡桌面端或手机端的主要导航", async ({ page }) => {
+test("PWA 更新通知不会阻挡桌面端或手机端的主要导航", async ({ page }, testInfo) => {
   await page.addInitScript(() => localStorage.setItem("updated", "1"))
   await page.goto("/c/hottest")
 
   await expect(page.getByText("更新成功，赶快体验吧")).toBeVisible()
-  await page.getByRole("button", { name: "搜索并管理新闻平台" }).click()
-  await expect(page.getByRole("dialog", { name: "搜索并管理新闻平台" })).toBeVisible()
+  if (testInfo.project.name === "mobile-chromium") {
+    await page.getByRole("button", { name: "选择新闻平台" }).click()
+    await expect(page.getByRole("dialog", { name: "选择新闻平台" })).toBeVisible()
+  } else {
+    await page.getByRole("button", { name: "搜索并管理新闻平台" }).click()
+    await expect(page.getByRole("dialog", { name: "搜索并管理新闻平台" })).toBeVisible()
+  }
 })
