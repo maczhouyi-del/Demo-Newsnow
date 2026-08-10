@@ -90,6 +90,32 @@ test("首页在桌面端和手机端都可操作且没有高风险无障碍问�
   expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([])
 })
 
+test("平台侧栏按类别分组且一次只展开一个类别", async ({ page }, testInfo) => {
+  await page.goto("/")
+
+  const sidebar = testInfo.project.name === "mobile-chromium"
+    ? page.getByRole("dialog", { name: "选择新闻平台" })
+    : page.getByRole("complementary", { name: "新闻平台" })
+
+  if (testInfo.project.name === "mobile-chromium") {
+    await page.getByRole("button", { name: "选择新闻平台" }).click()
+  }
+
+  await expect(sidebar).toBeVisible()
+  await expect(sidebar.getByRole("button", { name: /国内资讯/ })).toHaveAttribute("aria-expanded", "true")
+  await expect(sidebar.getByRole("button", { name: /财经类/ })).toHaveAttribute("aria-expanded", "false")
+  await expect(sidebar.getByRole("button", { name: "知乎" })).toBeVisible()
+
+  await sidebar.getByRole("button", { name: /财经类/ }).click()
+  await expect(sidebar.getByRole("button", { name: /财经类/ })).toHaveAttribute("aria-expanded", "true")
+  await expect(sidebar.getByRole("button", { name: /国内资讯/ })).toHaveAttribute("aria-expanded", "false")
+  await expect(sidebar.getByRole("button", { name: "华尔街见闻 最新" })).toBeVisible()
+  await expect(sidebar.getByRole("button", { name: "知乎" })).toBeHidden()
+
+  const expandedCategories = await sidebar.locator("button[aria-expanded='true']").count()
+  expect(expandedCategories).toBe(1)
+})
+
 test("分类路由在手机端显示单平台新闻列表且桌面端保留栏目视图", async ({ page }, testInfo) => {
   const consoleErrors: string[] = []
   page.on("console", (message) => {
