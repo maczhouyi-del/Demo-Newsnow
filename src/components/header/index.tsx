@@ -56,7 +56,7 @@ export function Header() {
     <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 md:gap-5 w-full">
       <div className="flex min-w-0 items-center">
         <Link to="/" aria-label="NewsNow 首页" className="flex gap-2 items-center">
-          <img src="/icon.svg" alt="" className="h-10 w-10" />
+          <img src="/icon.svg?v=2" alt="" className="h-10 w-10" />
           <span className="text-2xl font-brand line-height-none!" aria-hidden="true">
             <span className="block">News</span>
             <span className="block mt--1">

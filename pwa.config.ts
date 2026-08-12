@@ -14,7 +14,7 @@ const pwaOption: Partial<VitePWAOptions> = {
     scope: "/",
     display: "standalone",
     background_color: "#f8fafc",
-    theme_color: "#F14D42",
+    theme_color: "#292633",
     icons: [
       {
         src: "pwa-192x192.png",
@@ -33,7 +33,7 @@ const pwaOption: Partial<VitePWAOptions> = {
         purpose: "any",
       },
       {
-        src: "pwa-512x512.png",
+        src: "pwa-maskable-512x512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
